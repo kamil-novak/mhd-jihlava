@@ -220,18 +220,26 @@ view.ui.add(zastavkySearchNode, "manual");
 // ------------------------------------
 // LOGIKA APLIKACE
 // ------------------------------------ 
-reactiveUtils.once(() => view.ready === true).then(() => {
-  
-  // Loading screen
-  const loadingScreenEl = document.getElementById("loading-screen");
-  loadingScreenEl.remove();
-
+reactiveUtils.once(() => view.ready === true).then(async () => {
   // Breakpoints (popups position, header hidding)
   reactiveUtils.watch(
     () => view.widthBreakpoint,
     (breakpoint) => updateView(breakpoint),
     {initial: true}
   )
+
+  // Loading screen
+  // Přednačtení WebGL - zrychlení prvního načtení popup
+  try {
+    await reactiveUtils.whenOnce(() => !view.updating);
+    await view.hitTest({ x: view.width / 2, y: view.height / 2 });
+  }
+  catch (error) {
+    console.warn("Nepodařilo se předpřipravit výběr prvků v mapě:", error);
+  }
+  finally {
+    document.getElementById("loading-screen")?.remove();
+  }
 
 });
 
