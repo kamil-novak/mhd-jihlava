@@ -45,23 +45,36 @@ const polohaPopupTitle = `
 const polohaPopupContentEl = document.createElement("div");
 polohaPopupContentEl.innerHTML = `
   <div class="popup-poloha">
-    <div class="popup-poloha-row">
-      <div>Zpoždění</div>
-      <div id="popup-poloha-zpozdeni"></div>
+    <div class="popup-poloha-badges">
+      <div id="popup-poloha-zpozdeni" class="popup-poloha-delay"></div>
+      <div id="popup-poloha-stav" class="popup-poloha-state"></div>
     </div>
-    <div class="popup-poloha-row">
-      <div>Stav</div>
-      <div id="popup-poloha-rychlost"></div>
+    <div class="popup-poloha-stop">
+      <span class="popup-poloha-icon popup-poloha-stop-icon icon-zastavka"></span>
+      <div>
+        <div class="popup-poloha-stop-label">Poslední projetá zastávka</div>
+        <div id="popup-poloha-zastavka" class="popup-poloha-stop-name"></div>
+      </div>
     </div>
-    <div class="popup-poloha-row">
-      <div>Poslední projetá zastávka</div>
-      <div id="popup-poloha-zastavka"></div>
-    </div>
+    <a class="popup-poloha-link" href="${config.jizdniRadyUrl}" target="_blank" rel="noopener">
+      <span class="popup-poloha-icon icon-jizdni-rady"></span>
+      <span>Jízdní řády</span>
+      <span class="popup-poloha-icon popup-poloha-link-ext icon-externi-odkaz"></span>
+    </a>
   </div>
 `;
 const popupPolohaZpozdeni = polohaPopupContentEl.querySelector("#popup-poloha-zpozdeni");
-const popupPolohaRychlost = polohaPopupContentEl.querySelector("#popup-poloha-rychlost");
+const popupPolohaStav = polohaPopupContentEl.querySelector("#popup-poloha-stav");
 const popupPolohaZastavka = polohaPopupContentEl.querySelector("#popup-poloha-zastavka");
+
+// CSS třídy ikon stavu jízdy (SVG soubory ve složce images, viz jihlava-theme.css)
+const polohaStavIconClasses = {
+  "Jízda mezi zastávkami": "icon-stav-jizda",
+  "V zastávce": "icon-zastavka",
+  "Čekání před jízdou": "icon-stav-cekani",
+  "Jízda na 1. zastávku": "icon-stav-prvni-zastavka",
+  default: "icon-stav-ostatni"
+};
 
 // Zastávky
 const zastavkyPopupTitle = `
@@ -553,13 +566,42 @@ const updatePolohaPopup = async (feature) => {
     
     const selectedFeatureAtt = selectedFeatures.features[0].attributes;
  
-    const zpozdeniAtt = selectedFeatureAtt.ZPOZDENI_MIN_FORMAT;
-    const rychlostAtt = selectedFeatureAtt.STAV_JIZDY;
+    const zpozdeniAtt = selectedFeatureAtt.ZPOZDENI_MIN;
+    const stavAtt = selectedFeatureAtt.STAV_JIZDY;
     const zastavkaAtt = selectedFeatureAtt.POSLEDNI_ZASTAVKA_NAME;
 
-    popupPolohaZpozdeni.innerHTML = zpozdeniAtt;
-    popupPolohaRychlost.innerHTML = rychlostAtt;
-    popupPolohaZastavka.innerHTML = zastavkaAtt;
+    // Zpoždění
+    const zpozdeni = Number(zpozdeniAtt);
+    if (zpozdeniAtt === null || zpozdeniAtt === undefined || Number.isNaN(zpozdeni)) {
+      popupPolohaZpozdeni.style.display = "none";
+    }
+    else {
+      let delayClass;
+      if (zpozdeni <= 0) { delayClass = "delay-none"; }
+      else if (zpozdeni <= 1) { delayClass = "delay-low"; }
+      else if (zpozdeni < 5) { delayClass = "delay-mid"; }
+      else { delayClass = "delay-high"; }
+
+      const delayText = zpozdeni <= 0 ? "Bez zpoždění" : `Zpoždění +${zpozdeni} min`;
+      const delayIconClass = zpozdeni <= 0 ? "icon-bez-zpozdeni" : "icon-zpozdeni";
+
+      popupPolohaZpozdeni.className = `popup-poloha-delay ${delayClass}`;
+      popupPolohaZpozdeni.innerHTML = `<span class="popup-poloha-icon ${delayIconClass}"></span><span>${delayText}</span>`;
+      popupPolohaZpozdeni.style.display = "";
+    }
+
+    // Stav jízdy
+    if (stavAtt) {
+      const stavIconClass = polohaStavIconClasses[stavAtt] || polohaStavIconClasses.default;
+      popupPolohaStav.innerHTML = `<span class="popup-poloha-icon ${stavIconClass}"></span><span>${stavAtt}</span>`;
+      popupPolohaStav.style.display = "";
+    }
+    else {
+      popupPolohaStav.style.display = "none";
+    }
+
+    // Poslední projetá zastávka
+    popupPolohaZastavka.innerHTML = zastavkaAtt ?? "–";
   }
 
   return(polohaPopupContentEl);

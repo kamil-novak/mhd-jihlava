@@ -10,6 +10,11 @@
     --color-four: #666666;
     --color-five: #D3D3D3;
     --color-six: #151515;
+    /* Barvy bubliny zpoždění v popup polohy vozidel */
+    --delay-color-none: #4db546;  /* bez zpoždění */
+    --delay-color-low: #81b101;   /* 1 min */
+    --delay-color-mid: #e8a156;   /* 2–4 min */
+    --delay-color-high: #e63c2e;  /* 5 a více min */
     /* Problem panel width on desktop */
     --panel-width: 650px;
     /* Others */
@@ -219,23 +224,94 @@ calcite-switch {
 
 /* POPUP */
 /* Poloha vozidel */
-.popup-poloha .popup-poloha-row {
-    display: flex;
-    font-size: 12px;
-    align-items: center;
+.popup-poloha .popup-poloha-icon {
+    display: inline-block;
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: contain;
 }
-.popup-poloha .popup-poloha-row:nth-child(odd) {
+.popup-poloha .icon-bez-zpozdeni { background-image: url('../images/icon-bez-zpozdeni.svg'); }
+.popup-poloha .icon-zpozdeni { background-image: url('../images/icon-zpozdeni.svg'); }
+.popup-poloha .icon-zastavka { background-image: url('../images/icon-zastavka.svg'); }
+.popup-poloha .icon-stav-jizda { background-image: url('../images/icon-stav-jizda.svg'); }
+.popup-poloha .icon-stav-cekani { background-image: url('../images/icon-stav-cekani.svg'); }
+.popup-poloha .icon-stav-prvni-zastavka { background-image: url('../images/icon-stav-prvni-zastavka.svg'); }
+.popup-poloha .icon-stav-ostatni { background-image: url('../images/icon-stav-ostatni.svg'); }
+.popup-poloha .icon-jizdni-rady { background-image: url('../images/icon-jizdni-rady.svg'); }
+.popup-poloha .icon-externi-odkaz { background-image: url('../images/icon-externi-odkaz.svg'); }
+.popup-poloha .popup-poloha-badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    padding-bottom: 2px;
+}
+.popup-poloha .popup-poloha-delay,
+.popup-poloha .popup-poloha-state {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    line-height: 16px;
+    padding: 3px 8px;
+}
+.popup-poloha .popup-poloha-delay {
+    color: var(--color-three);
+    background-color: var(--delay-color-none);
+}
+.popup-poloha .popup-poloha-delay.delay-none { background-color: var(--delay-color-none); }
+.popup-poloha .popup-poloha-delay.delay-low { background-color: var(--delay-color-low); }
+.popup-poloha .popup-poloha-delay.delay-mid { background-color: var(--delay-color-mid); }
+.popup-poloha .popup-poloha-delay.delay-high { background-color: var(--delay-color-high); }
+.popup-poloha .popup-poloha-state {
+    color: var(--color-six);
     background-color: #EDEDED;
 }
-.popup-poloha .popup-poloha-row:nth-child(even) {
+.popup-poloha .popup-poloha-stop {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 0;
+    font-size: 12px;
+}
+.popup-poloha .popup-poloha-stop-icon {
+    width: 20px;
+    height: 20px;
+}
+.popup-poloha .popup-poloha-stop-label {
+    color: var(--color-four);
+    font-weight: 300;
+    line-height: 14px;
+}
+.popup-poloha .popup-poloha-stop-name {
+    color: var(--color-six);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 17px;
+}
+.popup-poloha .popup-poloha-link {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 10px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--color-six);
+    text-decoration: none;
     background-color: #FBFBFB;
+    border: 1px solid #EDEDED;
 }
-.popup-poloha .popup-poloha-row > div {
-    padding: 5px;
-    width: 45%;
+.popup-poloha .popup-poloha-link:hover {
+    background-color: #EDEDED;
+    border-color: var(--color-five);
 }
-.popup-poloha .popup-poloha-row > div:first-child {
-    border-right: 2px solid #E1E1E1;
+.popup-poloha .popup-poloha-link .popup-poloha-link-ext {
+    margin-left: auto;
+    width: 13px;
+    height: 13px;
 }
 .popup-poloha.popup-direction {
     color: var(--color-four);
