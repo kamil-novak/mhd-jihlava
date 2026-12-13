@@ -129,7 +129,6 @@ odjezdyLr = new FeatureLayer({
   outFields: ["*"]
 });
 
-
 // Webová mapa
 const webmap = new WebMap({
   portalItem: {
