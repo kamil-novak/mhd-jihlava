@@ -49,23 +49,18 @@ polohaPopupContentEl.innerHTML = `
       <div id="popup-poloha-zpozdeni"></div>
     </div>
     <div class="popup-poloha-row">
-      <div>Rychlost / stav</div>
+      <div>Stav</div>
       <div id="popup-poloha-rychlost"></div>
     </div>
     <div class="popup-poloha-row">
       <div>Poslední projetá zastávka</div>
       <div id="popup-poloha-zastavka"></div>
     </div>
-    <div class="popup-poloha-row">
-      <div>Bezbariérovost</div>
-      <div id="popup-poloha-bezbarierovost"></div>
-    </div>
   </div>
 `;
 const popupPolohaZpozdeni = polohaPopupContentEl.querySelector("#popup-poloha-zpozdeni");
 const popupPolohaRychlost = polohaPopupContentEl.querySelector("#popup-poloha-rychlost");
 const popupPolohaZastavka = polohaPopupContentEl.querySelector("#popup-poloha-zastavka");
-const popupPolohaBezbarierovost = polohaPopupContentEl.querySelector("#popup-poloha-bezbarierovost");
 
 // Zastávky
 const zastavkyPopupTitle = `
@@ -555,14 +550,12 @@ const updatePolohaPopup = async (feature) => {
     const selectedFeatureAtt = selectedFeatures.features[0].attributes;
  
     const zpozdeniAtt = selectedFeatureAtt.ZPOZDENI_MIN_FORMAT;
-    const rychlostAtt = selectedFeatureAtt.RYCHLOST_KM_H_FORMAT;
+    const rychlostAtt = selectedFeatureAtt.STAV_JIZDY;
     const zastavkaAtt = selectedFeatureAtt.POSLEDNI_ZASTAVKA_NAME;
-    const bezbarierovostAtt = selectedFeatureAtt.BEZBARIEROVOST_FORMAT;
 
     popupPolohaZpozdeni.innerHTML = zpozdeniAtt;
     popupPolohaRychlost.innerHTML = rychlostAtt;
     popupPolohaZastavka.innerHTML = zastavkaAtt;
-    popupPolohaBezbarierovost.innerHTML = bezbarierovostAtt;
   }
 
   return(polohaPopupContentEl);
