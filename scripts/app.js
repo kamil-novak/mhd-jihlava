@@ -31,6 +31,7 @@ let polohaLrs;
 let zastavkyLr;
 let trasyLr;
 let trasyHighlightLr;
+let trasySelectionVersion = 0;
 let odjezdyLr;
 let noDataInfoWasClosed = false;
 
@@ -317,12 +318,7 @@ reactiveUtils.watch(
 reactiveUtils.watch(
   () => [view.popup?.selectedFeature, view.popup?.visible],
   async ([selectedFeature, popupIsVisible]) => {
-    if (isPolohaFeature(selectedFeature)) {
-      await filterTrasa(selectedFeature);
-    }
-    if (!popupIsVisible || !isPolohaFeature(selectedFeature)) {
-      await filterTrasa(null);
-    }
+    await filterTrasa(popupIsVisible && isPolohaFeature(selectedFeature) ? selectedFeature : null);
   }
 );
 
@@ -661,20 +657,85 @@ const updateZastavkyPopup = async (feature) => {
 
 // Zvýraznění trasy po identifikaci vozidla
 const filterTrasa = async (feature) => {
+  const selectionVersion = ++trasySelectionVersion;
+  if (trasyHighlightLr) {
+    trasyHighlightLr.parent.layers.remove(trasyHighlightLr);
+    trasyHighlightLr.destroy();
+    trasyHighlightLr = null;
+  }
+  if (!trasyLr) return;
+
   const linkaField = feature?.attributes?.[config.polohaLinkaField];
   const trasyLrView = await view.whenLayerView(trasyLr);
+  if (selectionVersion !== trasySelectionVersion) return;
 
-  if (linkaField) {
+  if (linkaField != null && linkaField !== "") {
+    const where = `trasa LIKE '%(${String(linkaField).replaceAll("'", "''")})%'`;
     const filter = new FeatureFilter({
-      where: `trasa LIKE '%(${linkaField})%'`,
+      where,
     })
     trasyLrView.featureEffect = new FeatureEffect({
       filter,
       excludedEffect: "grayscale(100%) opacity(50%)"
     });
+
+    const style = config.trasyActiveColorsAndSizes?.find(
+      (item) => String(item.linka) === String(linkaField)
+    );
+    if (style) {
+      await addTrasaGraphics(where, style, selectionVersion);
+    }
   }
   else {
     trasyLrView.featureEffect = null;
+  }
+}
+
+// Grafická trasa nad původními trasami; načtení všech úseků i při limitu služby.
+const addTrasaGraphics = async (where, style, selectionVersion) => {
+  try {
+    const query = trasyLr.createQuery();
+    query.where = query.where ? `(${query.where}) AND (${where})` : where;
+    query.returnGeometry = true;
+    query.outSpatialReference = view.spatialReference;
+    const objectIds = await trasyLr.queryObjectIds(query);
+    if (selectionVersion !== trasySelectionVersion || !objectIds?.length) return;
+
+    const graphics = [];
+    for (let i = 0; i < objectIds.length; i += 200) {
+      query.objectIds = objectIds.slice(i, i + 200);
+      const result = await trasyLr.queryFeatures(query);
+      if (selectionVersion !== trasySelectionVersion) return;
+
+      for (const feature of result.features) {
+        if (feature.geometry?.type !== "polyline") continue;
+        graphics.push(new Graphic({
+          geometry: feature.geometry,
+          symbol: {
+            type: "simple-line",
+            color: style.color,
+            width: style.size
+          }
+        }));
+      }
+    }
+    if (!graphics.length) return;
+
+    trasyHighlightLr = new GraphicsLayer({
+      title: "Trasa vybrané linky",
+      graphics,
+      popupEnabled: false,
+      listMode: "hide",
+      minScale: trasyLr.minScale,
+      maxScale: trasyLr.maxScale
+    });
+    const layers = trasyLr.parent.layers;
+    layers.add(trasyHighlightLr, layers.indexOf(trasyLr) + 1);
+  }
+  catch (error) {
+    if (selectionVersion === trasySelectionVersion) {
+      console.warn("Nepodařilo se načíst grafickou trasu linky:", error);
+    }
   }
 }
 

@@ -28,6 +28,16 @@ const config = {
     // ID vrstvy tras MHD (v rámci webové mapy)
     trasyLrId: "19af81068fc-layer-5",
 
+    // Zvýraznění trasy vybraného vozidla specifickou barvou a šířkou:
+    // V nastavení "linka" se uvádí hodnota atributu nastaveného v "polohaLinkaField" níže
+    // Přes tento atribut se páruje barva a šířka trasy s požadovaným vozidlem
+    // Color je barva a size šířka čáry v bodech
+    // Neuvedené linky používají pouze výchozí filtraci bez grafické vrstvy
+    trasyActiveColorsAndSizes: [
+        {linka: "G", color: "#B52F1F", size: 6}, 
+        {linka: "B", color: "#5E318D", size: 6}
+    ],
+
     // URL tabulky zastávkových odjezdů (tabulka v rámci CDF Feature služby)
     // Př. https://mapy.jihlava-city.cz/server1/rest/services/mhdJihlavaZastavky/FeatureServer/0
     zastavkoveOdjezdyLrUrl: "https://mapy.jihlava-city.cz/server1/rest/services/CDF/mhdJihlavaZastavky/FeatureServer/0",
