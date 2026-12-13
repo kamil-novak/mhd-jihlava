@@ -710,6 +710,7 @@ const filterTrasa = async (feature) => {
   const linkaField = feature?.attributes?.[config.polohaLinkaField];
   const trasyLrView = await view.whenLayerView(trasyLr);
   if (selectionVersion !== trasySelectionVersion) return;
+  trasyLrView.filter = null;
 
   if (linkaField != null && linkaField !== "") {
     const where = `trasa LIKE '%(${String(linkaField).replaceAll("'", "''")})%'`;
@@ -725,7 +726,7 @@ const filterTrasa = async (feature) => {
       (item) => String(item.linka) === String(linkaField)
     );
     if (style) {
-      await addTrasaGraphics(where, style, selectionVersion);
+      await addTrasaGraphics(where, style, selectionVersion, trasyLrView);
     }
   }
   else {
@@ -734,7 +735,7 @@ const filterTrasa = async (feature) => {
 }
 
 // Grafická trasa nad původními trasami; načtení všech úseků i při limitu služby.
-const addTrasaGraphics = async (where, style, selectionVersion) => {
+const addTrasaGraphics = async (where, style, selectionVersion, trasyLrView) => {
   try {
     const query = trasyLr.createQuery();
     query.where = query.where ? `(${query.where}) AND (${where})` : where;
@@ -773,6 +774,9 @@ const addTrasaGraphics = async (where, style, selectionVersion) => {
     });
     const layers = trasyLr.parent.layers;
     layers.add(trasyHighlightLr, layers.indexOf(trasyLr) + 1);
+
+    // Skrytí původního průběhu trasy pod grafickou vrstvou
+    trasyLrView.filter = new FeatureFilter({ where: `trasa IS NULL OR NOT (${where})` });
   }
   catch (error) {
     if (selectionVersion === trasySelectionVersion) {
