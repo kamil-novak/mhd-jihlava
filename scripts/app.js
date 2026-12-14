@@ -243,6 +243,8 @@ reactiveUtils.once(() => view.ready === true).then(async () => {
   )
 
   // Loading screen
+  document.getElementById("loading-screen")?.remove();
+
   // Přednačtení WebGL - zrychlení prvního načtení popup
   try {
     await reactiveUtils.whenOnce(() => !view.updating);
@@ -250,9 +252,6 @@ reactiveUtils.once(() => view.ready === true).then(async () => {
   }
   catch (error) {
     console.warn("Nepodařilo se předpřipravit výběr prvků v mapě:", error);
-  }
-  finally {
-    document.getElementById("loading-screen")?.remove();
   }
 
 });
