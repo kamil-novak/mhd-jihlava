@@ -12,7 +12,7 @@
     --color-six: #151515;
     /* Barvy bubliny zpoždění v popup polohy vozidel */
     --delay-color-none: #4db546;  /* bez zpoždění */
-    --delay-color-low: #81b101;   /* 1 min */
+    --delay-color-low: #e7181c;   /* 1 min */
     --delay-color-mid: #e7181c;   /* 2–4 min */
     --delay-color-high: #CA1517;  /* 5 a více min */
     /* Problem panel width on desktop */
