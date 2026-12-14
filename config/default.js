@@ -20,7 +20,7 @@ const config = {
 
     // ID vrstev polohy vozidel MHD (v rámci webové mapy)
     // Vrstvy musí mít shodné atributy a referencovat shodnou Feature službu
-    polohaVozidelLrIds: ["199cfe80b98-layer-4", "4b0218bc9b03461ba8cfe40267497264"],
+    polohaVozidelLrIds: ["199cfe80b98-layer-4", "4b0218bc9b03461ba8cfe40267497264", "56ded2afb55e4f8d95a082e0475d11a1"],
 
     // ID vrstvy zastávek MHD (v rámci webové mapy)
     zastavkyLrId: "19af80f47d5-layer-4",
