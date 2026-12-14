@@ -74,7 +74,7 @@ const config = {
     zastavkaLinkyField: "linky",
 
     // Odkaz na jízdní řády zobrazovaný v popup okně polohy vozidel (pevný odkaz pro všechny linky)
-    jizdniRadyUrl: "https://www.dpmj.cz/jizdni-rady",
+    jizdniRadyUrl: "",
 
     // Text v případě, že nebyly identifikovány zastávkové odjezdy
     noOdjezdyText: "Pro tuto zastávku v tomto směru nebyly aktuálně nalezeny žádné zastávkové odjezdy.",

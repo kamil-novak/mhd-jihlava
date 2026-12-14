@@ -56,11 +56,12 @@ polohaPopupContentEl.innerHTML = `
         <div id="popup-poloha-zastavka" class="popup-poloha-stop-name"></div>
       </div>
     </div>
+    ${config.jizdniRadyUrl ? `
     <a class="popup-poloha-link" href="${config.jizdniRadyUrl}" target="_blank" rel="noopener">
       <span class="popup-poloha-icon icon-jizdni-rady"></span>
       <span>Jízdní řády</span>
       <span class="popup-poloha-icon popup-poloha-link-ext icon-externi-odkaz"></span>
-    </a>
+    </a>` : ""}
   </div>
 `;
 const popupPolohaZpozdeni = polohaPopupContentEl.querySelector("#popup-poloha-zpozdeni");
