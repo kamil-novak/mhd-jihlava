@@ -234,28 +234,18 @@ view.ui.add(zastavkySearchNode, "manual");
 // ------------------------------------
 // LOGIKA APLIKACE
 // ------------------------------------ 
-reactiveUtils.once(() => view.ready === true).then(async () => {
+reactiveUtils.once(() => view.ready === true).then(() => {
+
+  // Loading screen
+  const loadingScreenEl = document.getElementById("loading-screen");
+  loadingScreenEl.remove();
+
   // Breakpoints (popups position, header hidding)
   reactiveUtils.watch(
     () => view.widthBreakpoint,
     (breakpoint) => updateView(breakpoint),
     {initial: true}
   )
-
-  // Loading screen
-  // Přednačtení WebGL - zrychlení prvního načtení popup
-  try {
-    const popupLrs = [...config.polohaVozidelLrIds, config.zastavkyLrId].map((lrId) => webmap.findLayerById(lrId));
-    const popupLrViews = await Promise.all(popupLrs.map((lr) => view.whenLayerView(lr)));
-    await reactiveUtils.whenOnce(() => popupLrViews.every((lrView) => !lrView.updating));
-    await view.hitTest({ x: view.width / 2, y: view.height / 2 }, { include: popupLrs });
-  }
-  catch (error) {
-    console.warn("Nepodařilo se předpřipravit výběr prvků v mapě:", error);
-  }
-  finally {
-    document.getElementById("loading-screen")?.remove();
-  }
 
 });
 
